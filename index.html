@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Craft N Go</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0d0f14;
+  --surface:#161920;
+  --surface2:#1e2230;
+  --border:#2a2f3f;
+  --accent:#00e5ff;
+  --accent2:#ff6b35;
+  --accent3:#7fff6b;
+  --text:#eef0f6;
+  --muted:#6b7280;
+  --card-hover:#1e2a3a;
+  --nav-bg:rgba(13,15,20,0.85);
+  --orb1:rgba(0,229,255,0.07);
+  --orb2:rgba(255,107,53,0.06);
+  --grid-line:rgba(0,229,255,0.03);
+  --mock-bar:#111418;
+  --shadow:0 40px 100px rgba(0,0,0,0.6);
+}
+html[data-theme="light"]{
+  --bg:#f0f2f5;
+  --surface:#ffffff;
+  --surface2:#e8eaee;
+  --border:#d0d4de;
+  --accent:#0088aa;
+  --accent2:#e05020;
+  --accent3:#2a9a1a;
+  --text:#0d0f14;
+  --muted:#5a6075;
+  --card-hover:#e4e8f0;
+  --nav-bg:rgba(240,242,245,0.88);
+  --orb1:rgba(0,136,170,0.06);
+  --orb2:rgba(224,80,32,0.05);
+  --grid-line:rgba(0,100,150,0.04);
+  --mock-bar:#d8dce6;
+  --shadow:0 20px 60px rgba(0,0,0,0.12);
+}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh;transition:background 0.3s ease,color 0.3s ease;}
+
+/* NOISE TEXTURE */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:0.6;}
+
+/* GRID LINES BG */
+.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);transition:background-image 0.3s;
+  background-size:60px 60px;}
+
+/* GLOW ORB */
+.glow-orb{position:fixed;width:600px;height:600px;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,var(--orb1) 0%,transparent 70%);
+  top:-200px;right:-100px;animation:orbDrift 20s ease-in-out infinite alternate;}
+.glow-orb2{background:radial-gradient(circle,var(--orb2) 0%,transparent 70%);
+  top:auto;bottom:-200px;left:-100px;right:auto;animation-delay:-10s;}
+@keyframes orbDrift{0%{transform:translate(0,0);}100%{transform:translate(60px,80px);}}
+
+/* NAV */
+nav{position:fixed;top:0;width:100%;z-index:100;
+  background:var(--nav-bg);backdrop-filter:blur(16px);transition:background 0.3s;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:64px;}
+.logo{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;
+  color:var(--text);letter-spacing:-0.5px;display:flex;align-items:center;gap:0.5rem;}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.7);}}
+.nav-links{display:flex;align-items:center;gap:0.2rem;}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:0.88rem;font-weight:500;
+  padding:0.4rem 0.9rem;border-radius:6px;transition:all 0.2s;}
+.nav-links a:hover{color:var(--text);background:var(--surface2);}
+.nav-cta{background:var(--accent)!important;color:#000!important;font-weight:700!important;border-radius:6px!important;}
+.nav-cta:hover{opacity:0.85!important;background:var(--accent)!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+.hamburger span{width:22px;height:2px;background:var(--text);border-radius:2px;display:block;}
+
+/* HERO */
+#home{min-height:100vh;display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:1;padding:100px 2.5rem 60px;text-align:center;}
+.hero-inner{max-width:820px;}
+.hero-tag{display:inline-flex;align-items:center;gap:0.5rem;
+  background:var(--surface);border:1px solid var(--border);
+  padding:0.35rem 1rem;border-radius:4px;
+  font-size:0.8rem;font-weight:600;color:var(--accent);letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:1.8rem;animation:fadeUp 0.5s ease both;}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(3rem,8vw,5.5rem);
+  font-weight:800;line-height:1.0;letter-spacing:-2px;
+  margin-bottom:1.5rem;animation:fadeUp 0.6s ease both;}
+.hero-title .cut{color:var(--accent);position:relative;display:inline-block;}
+.hero-title .cut::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:3px;background:var(--accent);border-radius:2px;}
+.hero-sub{font-size:1.1rem;color:var(--muted);max-width:540px;margin:0 auto 2.5rem;
+  line-height:1.75;font-weight:400;animation:fadeUp 0.7s ease both;}
+.hero-btns{display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;animation:fadeUp 0.8s ease both;}
+.btn{padding:0.8rem 1.8rem;border-radius:6px;font-family:'DM Sans',sans-serif;
+  font-size:0.95rem;font-weight:600;cursor:pointer;border:none;
+  text-decoration:none;display:inline-block;transition:all 0.2s;}
+.btn-accent{background:var(--accent);color:#000;}
+.btn-accent:hover{opacity:0.85;transform:translateY(-2px);}
+.btn-accent2{background:var(--accent2);color:#fff;}
+.btn-accent2:hover{opacity:0.85;transform:translateY(-2px);}
+.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--surface2);border-color:var(--accent);}
+
+.hero-stats{display:flex;justify-content:center;gap:1px;margin-top:4rem;
+  animation:fadeUp 0.9s ease both;flex-wrap:wrap;}
+.stat-item{padding:1.2rem 2.5rem;border:1px solid var(--border);background:var(--surface);text-align:center;
+  flex:1;min-width:130px;}
+.stat-item:first-child{border-radius:8px 0 0 8px;}
+.stat-item:last-child{border-radius:0 8px 8px 0;}
+.stat-n{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--accent);}
+.stat-l{font-size:0.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:0.2rem;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+
+/* SEARCH */
+#search-section{position:relative;z-index:1;padding:2rem 2.5rem;}
+.search-wrap{max-width:760px;margin:0 auto;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.5rem;}
+.search-row{display:flex;gap:0.6rem;margin-bottom:1rem;}
+.search-input{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:6px;
+  padding:0.75rem 1rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;outline:none;transition:border 0.2s;}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:var(--muted);}
+.search-btn{background:var(--accent);color:#000;border:none;cursor:pointer;
+  padding:0.75rem 1.4rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.95rem;}
+.filter-row{display:flex;gap:0.5rem;flex-wrap:wrap;}
+.filter-btn{padding:0.35rem 0.9rem;border-radius:4px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-weight:500;font-size:0.82rem;transition:all 0.15s;}
+.filter-btn.active,.filter-btn:hover{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700;}
+
+/* SECTION */
+.craft-section{position:relative;z-index:1;padding:5rem 2.5rem;}
+.craft-section+.craft-section{border-top:1px solid var(--border);}
+.section-head{max-width:1200px;margin:0 auto 2.5rem;
+  display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem;}
+.section-eyebrow{font-size:0.75rem;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;}
+.section-title{font-family:'Syne',sans-serif;font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:800;letter-spacing:-0.5px;}
+.section-sub{color:var(--muted);font-size:0.95rem;margin-top:0.4rem;}
+
+/* CRAFT GRID */
+.crafts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:1px;max-width:1200px;margin:0 auto;
+  background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.craft-card{background:var(--surface);padding:0;transition:background 0.2s,border-color 0.3s;cursor:pointer;position:relative;}
+.craft-card:hover{background:var(--card-hover);}
+.craft-card.hidden{display:none;}
+.card-top{height:110px;display:flex;align-items:center;justify-content:center;font-size:3rem;position:relative;
+  border-bottom:1px solid var(--border);}
+.bg-c1{background:linear-gradient(135deg,#0d1f2d,#1a3a4a);}
+.bg-c2{background:linear-gradient(135deg,#1a1a2e,#16213e);}
+.bg-c3{background:linear-gradient(135deg,#1f1a0d,#3a2e0a);}
+.bg-c4{background:linear-gradient(135deg,#1a0d1f,#2e0a3a);}
+.bg-c5{background:linear-gradient(135deg,#0d1a1a,#0a2e2e);}
+.bg-c6{background:linear-gradient(135deg,#1f0d0d,#3a1a1a);}
+.card-body{padding:1rem;}
+.card-name{font-family:'Syne',sans-serif;font-weight:700;font-size:0.95rem;margin-bottom:0.5rem;}
+.card-tags{display:flex;gap:0.4rem;flex-wrap:wrap;}
+.tag{font-size:0.7rem;font-weight:600;padding:0.15rem 0.6rem;border-radius:3px;
+  text-transform:uppercase;letter-spacing:0.5px;}
+.tag.easy{background:rgba(127,255,107,0.12);color:var(--accent3);border:1px solid rgba(127,255,107,0.2);}
+.tag.medium{background:rgba(255,229,0,0.1);color:#ffe500;border:1px solid rgba(255,229,0,0.2);}
+.tag.hard{background:rgba(255,107,53,0.12);color:var(--accent2);border:1px solid rgba(255,107,53,0.2);}
+.tag.time{background:rgba(0,229,255,0.08);color:var(--accent);border:1px solid rgba(0,229,255,0.15);}
+.fav-btn{position:absolute;top:8px;right:10px;background:rgba(0,0,0,0.4);
+  border:1px solid var(--border);cursor:pointer;width:30px;height:30px;border-radius:4px;
+  font-size:0.85rem;display:flex;align-items:center;justify-content:center;z-index:2;transition:all 0.15s;}
+.fav-btn:hover{background:rgba(255,107,53,0.2);border-color:var(--accent2);}
+.done-badge{position:absolute;bottom:8px;right:8px;font-size:0.9rem;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:2000;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(10px);
+  align-items:center;justify-content:center;padding:1rem;}
+.modal-overlay.open{display:flex;animation:fadeIn 0.2s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;
+  max-width:620px;width:100%;max-height:88vh;overflow-y:auto;
+  box-shadow:var(--shadow);animation:mUp 0.25s ease;}
+@keyframes mUp{from{transform:translateY(20px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-top{padding:0;border-bottom:1px solid var(--border);height:140px;
+  display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;}
+.modal-close{position:absolute;top:12px;right:14px;background:var(--surface2);
+  border:1px solid var(--border);cursor:pointer;width:32px;height:32px;border-radius:4px;
+  color:var(--text);font-size:1rem;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{border-color:var(--accent2);color:var(--accent2);}
+.modal-body{padding:1.8rem;}
+.modal-name{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:0.5rem;}
+.modal-chips{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.5rem;}
+.chip{padding:0.25rem 0.7rem;border-radius:3px;font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.chip-cyan{background:rgba(0,229,255,0.1);color:var(--accent);border:1px solid rgba(0,229,255,0.2);}
+.chip-done{background:rgba(127,255,107,0.1);color:var(--accent3);border:1px solid rgba(127,255,107,0.2);}
+.m-sec{margin-bottom:1.5rem;}
+.m-sec h4{font-size:0.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:0.8rem;padding-bottom:0.5rem;border-bottom:1px solid var(--border);}
+.mats{display:flex;flex-wrap:wrap;gap:0.4rem;list-style:none;}
+.mats li{background:var(--surface2);border:1px solid var(--border);padding:0.25rem 0.8rem;
+  border-radius:4px;font-size:0.82rem;color:var(--text);}
+.steps-list{list-style:none;counter-reset:s;}
+.steps-list li{counter-increment:s;display:flex;gap:0.9rem;padding:0.75rem 0;
+  border-bottom:1px solid var(--border);font-size:0.9rem;color:var(--muted);line-height:1.6;}
+.steps-list li:last-child{border-bottom:none;}
+.steps-list li::before{content:counter(s,'decimal-leading-zero');font-family:'Syne',sans-serif;
+  font-weight:800;font-size:0.75rem;color:var(--accent);min-width:24px;padding-top:2px;}
+.tip-box{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent2);
+  border-radius:4px;padding:0.9rem 1rem;font-size:0.88rem;color:var(--muted);line-height:1.6;}
+.modal-acts{display:flex;gap:0.8rem;margin-top:1.5rem;flex-wrap:wrap;}
+.modal-acts button{flex:1;padding:0.75rem;border-radius:6px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-weight:700;font-size:0.9rem;transition:all 0.15s;}
+.btn-fav-m{background:var(--surface2);border:1px solid var(--border)!important;color:var(--text)!important;}
+.btn-fav-m:hover{border-color:var(--accent2)!important;color:var(--accent2)!important;}
+.btn-done-m{background:var(--accent);color:#000!important;}
+.btn-done-m:hover{opacity:0.85;}
+
+/* PROGRESS */
+#progress-section{position:relative;z-index:1;padding:5rem 2.5rem;border-top:1px solid var(--border);}
+.prog-wrap{max-width:800px;margin:0 auto;}
+.prog-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:2rem;margin-top:2rem;}
+.prog-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;}
+.prog-label{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;}
+.prog-sub{font-size:0.85rem;color:var(--muted);margin-top:0.2rem;}
+.prog-pct{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);}
+.bar-bg{background:var(--surface2);border-radius:2px;height:6px;margin:1rem 0;overflow:hidden;}
+.bar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--accent),var(--accent3));transition:width 0.8s ease;}
+.badges{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1.5rem;}
+.badge{background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  padding:0.6rem 1rem;font-size:0.8rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:0.5rem;}
+.badge.earned{border-color:var(--accent);color:var(--accent);}
+.badge-icon{font-size:1rem;}
+
+/* DEPLOY VISUAL */
+#deploy-section{position:relative;z-index:1;padding:5rem 2.5rem;border-top:1px solid var(--border);}
+.deploy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:1px;max-width:1200px;margin:2rem auto 0;
+  background:var(--border);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.deploy-card{background:var(--surface);padding:1.5rem;position:relative;transition:background 0.2s;}
+.deploy-card:hover{background:var(--card-hover);}
+.deploy-step-num{font-family:'Syne',sans-serif;font-size:0.65rem;font-weight:800;letter-spacing:2px;
+  text-transform:uppercase;color:var(--accent);margin-bottom:1rem;}
+/* Visual mockup inside each card */
+.mock{border-radius:6px;overflow:hidden;border:1px solid var(--border);margin-bottom:1rem;background:var(--bg);}
+.mock-bar{height:28px;background:var(--mock-bar);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 0.7rem;gap:0.35rem;}
+.m-dot{width:8px;height:8px;border-radius:50%;}
+.m-dot.r{background:#ff5f57;} .m-dot.y{background:#febc2e;} .m-dot.g{background:#28c840;}
+.mock-url{font-size:0.62rem;color:var(--muted);flex:1;text-align:center;background:var(--surface2);
+  padding:0.15rem 0.5rem;border-radius:3px;font-family:monospace;}
+.mock-body{padding:0.8rem;min-height:80px;font-size:0.7rem;color:var(--muted);font-family:monospace;line-height:1.7;}
+.mock-highlight{color:var(--accent);}
+.mock-highlight2{color:var(--accent2);}
+.mock-highlight3{color:var(--accent3);}
+.mock-btn-row{display:flex;gap:0.3rem;padding:0.5rem 0.8rem;background:var(--mock-bar);border-top:1px solid var(--border);}
+.mock-btn{font-size:0.6rem;padding:0.2rem 0.5rem;border-radius:3px;font-weight:700;}
+.mock-btn.green{background:rgba(40,200,64,0.2);color:#28c840;}
+.mock-btn.blue{background:rgba(0,229,255,0.15);color:var(--accent);}
+.mock-btn.orange{background:rgba(255,107,53,0.15);color:var(--accent2);}
+.mock-input{background:var(--surface2);border:1px solid var(--border);border-radius:3px;
+  padding:0.3rem 0.5rem;font-size:0.65rem;color:var(--muted);margin-bottom:0.4rem;width:100%;font-family:monospace;}
+.mock-form{padding:0.8rem;}
+.deploy-card h4{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:800;margin-bottom:0.3rem;}
+.deploy-card p{font-size:0.82rem;color:var(--muted);line-height:1.6;}
+.deploy-card code{background:var(--surface2);color:var(--accent);padding:0.1rem 0.4rem;border-radius:3px;font-size:0.78rem;font-family:monospace;}
+.live-url-box{background:var(--surface2);border:1px solid var(--accent);border-radius:6px;padding:0.8rem 1rem;
+  font-family:monospace;font-size:0.8rem;color:var(--accent);margin-top:0.5rem;
+  display:flex;align-items:center;gap:0.5rem;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--accent3);animation:pulse 1.5s ease-in-out infinite;}
+
+/* FOOTER */
+footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:2.5rem 2.5rem;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;}
+.footer-logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;
+  display:flex;align-items:center;gap:0.5rem;}
+.footer-links{display:flex;gap:1.5rem;flex-wrap:wrap;}
+.footer-links a{color:var(--muted);text-decoration:none;font-size:0.85rem;transition:color 0.2s;}
+.footer-links a:hover{color:var(--accent);}
+.share-row{display:flex;gap:0.5rem;}
+.share-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);
+  padding:0.4rem 0.9rem;border-radius:4px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s;}
+.share-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+
+/* THEME TOGGLE */
+html[data-theme='light'] .bg-c1{background:linear-gradient(135deg,#cce8f5,#b0d8ee)!important;}
+html[data-theme='light'] .bg-c2{background:linear-gradient(135deg,#ccd0f0,#b8bde8)!important;}
+html[data-theme='light'] .bg-c3{background:linear-gradient(135deg,#f5eacc,#eedd99)!important;}
+html[data-theme='light'] .bg-c4{background:linear-gradient(135deg,#eccce8,#e0b5d8)!important;}
+html[data-theme='light'] .bg-c5{background:linear-gradient(135deg,#ccecec,#a8dede)!important;}
+html[data-theme='light'] .bg-c6{background:linear-gradient(135deg,#f5cccc,#eeb0b0)!important;}
+html[data-theme='light'] .modal-overlay{background:rgba(0,0,0,0.45);}
+html[data-theme='light'] .fav-btn{background:rgba(255,255,255,0.7);border-color:var(--border);}
+
+.theme-toggle{background:var(--surface);border:1px solid var(--border);cursor:pointer;
+  width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:1rem;transition:all 0.2s;color:var(--text);flex-shrink:0;}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent);}
+html[data-theme='light'] .icon-moon{display:none;}
+html[data-theme='light'] .icon-sun{display:block;}
+html:not([data-theme='light']) .icon-moon{display:block;}
+html:not([data-theme='light']) .icon-sun{display:none;}
+
+
+@media(min-width:769px){.mobile-toggle-wrap{display:none;}}
+/* RESPONSIVE */
+@media(max-width:768px){
+  .nav-links{display:none;}
+  .nav-links.open{display:flex;flex-direction:column;position:fixed;top:64px;left:0;right:0;
+    background:var(--surface);border-bottom:1px solid var(--border);padding:1.5rem;gap:0.5rem;z-index:99;}
+  .hamburger{display:flex;}
+  .hero-btns{flex-direction:column;align-items:center;}
+  .hero-stats{gap:0;}
+  .stat-item:first-child{border-radius:8px 8px 0 0;}
+  .stat-item:last-child{border-radius:0 0 8px 8px;}
+  .stat-item{border-bottom:none;border-right:none;border-radius:0;}
+  nav{padding:0 1.2rem;}
+  .craft-section,.deploy-section,#progress-section,#deploy-section{padding:4rem 1.2rem;}
+  footer{flex-direction:column;align-items:flex-start;padding:2rem 1.2rem;}
+  #search-section{padding:2rem 1.2rem;}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="glow-orb"></div>
+<div class="glow-orb glow-orb2"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><span class="logo-dot"></span> Craft N Go</div>
+  <div class="nav-links" id="navLinks">
+    <a href="#home">Home</a>
+    <a href="#kids-section">Kids</a>
+    <a href="#adults-section">Adults</a>
+    <a href="#progress-section">Progress</a>
+    <a href="#deploy-section">Deploy</a>
+    <a href="#home" class="nav-cta">Start Crafting →</a>
+    <button class="theme-toggle" id="navThemeToggle" onclick="toggleTheme()" title="Toggle theme" style="margin-left:0.4rem;">
+      <span class="icon-moon">🌙</span>
+      <span class="icon-sun">☀️</span>
+    </button>
+  </div>
+  <div style="display:flex;align-items:center;gap:0.6rem;" class="mobile-toggle-wrap">
+  <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">
+    <span class="icon-moon">🌙</span>
+    <span class="icon-sun">☀️</span>
+  </button>
+  <button class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+</div>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-inner">
+    <div class="hero-tag">✂ 60+ Paper Craft Tutorials — Free</div>
+    <h1 class="hero-title">Paper Crafts.<br>Done <span class="cut">Right.</span></h1>
+    <p class="hero-sub">Step-by-step DIY paper craft tutorials for kids and adults. No experience needed — just paper, scissors, and creativity.</p>
+    <div class="hero-btns">
+      <a href="#kids-section" class="btn btn-accent">Kids Crafts ↓</a>
+      <a href="#adults-section" class="btn btn-accent2">Adult Crafts ↓</a>
+      <a href="#search-section" class="btn btn-ghost">Search Crafts</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><div class="stat-n">40+</div><div class="stat-l">Kids Crafts</div></div>
+      <div class="stat-item"><div class="stat-n">20+</div><div class="stat-l">Adult Crafts</div></div>
+      <div class="stat-item"><div class="stat-n">3</div><div class="stat-l">Difficulty Levels</div></div>
+      <div class="stat-item"><div class="stat-n">Free</div><div class="stat-l">Always</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section id="search-section">
+  <div class="search-wrap">
+    <div class="search-row">
+      <input class="search-input" type="text" id="searchInput" placeholder="Search crafts — butterfly, origami, crane..." oninput="filterCrafts()">
+      <button class="search-btn" onclick="filterCrafts()">Search</button>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('kids',this)">Kids</button>
+      <button class="filter-btn" onclick="setFilter('adults',this)">Adults</button>
+      <button class="filter-btn" onclick="setFilter('easy',this)">Easy</button>
+      <button class="filter-btn" onclick="setFilter('medium',this)">Medium</button>
+      <button class="filter-btn" onclick="setFilter('hard',this)">Hard</button>
+      <button class="filter-btn" onclick="setFilter('favorites',this)">♥ Saved</button>
+    </div>
+  </div>
+</section>
+
+<!-- KIDS -->
+<section class="craft-section" id="kids-section">
+  <div class="section-head">
+    <div>
+      <div class="section-eyebrow">For Kids</div>
+      <div class="section-title">Kids Paper Crafts</div>
+      <div class="section-sub">40 simple crafts children can make at home.</div>
+    </div>
+  </div>
+  <div class="crafts-grid" id="kidsGrid"></div>
+</section>
+
+<!-- ADULTS -->
+<section class="craft-section" id="adults-section">
+  <div class="section-head">
+    <div>
+      <div class="section-eyebrow">For Adults</div>
+      <div class="section-title">Adult Paper Crafts</div>
+      <div class="section-sub">20 detailed crafts for decoration and creative expression.</div>
+    </div>
+  </div>
+  <div class="crafts-grid" id="adultsGrid"></div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress-section">
+  <div class="prog-wrap">
+    <div class="section-eyebrow">Your Journey</div>
+    <div class="section-title">Progress Tracker</div>
+    <div class="prog-card">
+      <div class="prog-row">
+        <div>
+          <div class="prog-label">Completed Crafts</div>
+          <div class="prog-sub" id="progLabel">0 of 60 crafts done</div>
+        </div>
+        <div class="prog-pct" id="progPct">0%</div>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="progBar" style="width:0%"></div></div>
+      <div class="badges">
+        <div class="badge" id="b1"><span class="badge-icon">◆</span> Beginner</div>
+        <div class="badge" id="b2"><span class="badge-icon">◆</span> 5 Crafts</div>
+        <div class="badge" id="b3"><span class="badge-icon">◆</span> 10 Crafts</div>
+        <div class="badge" id="b4"><span class="badge-icon">◆</span> 25 Crafts</div>
+        <div class="badge" id="b5"><span class="badge-icon">◆</span> Craft Master</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPLOY — VISUAL CARDS -->
+<section id="deploy-section">
+  <div style="max-width:1200px;margin:0 auto;">
+    <div class="section-eyebrow">Go Live</div>
+    <div class="section-title">Deploy on GitHub Pages</div>
+    <div class="section-sub" style="margin-top:0.4rem;">Get your site live in minutes — free hosting, no server needed.</div>
+  </div>
+  <div class="deploy-grid">
+
+    <!-- STEP 1 -->
+    <div class="deploy-card">
+      <div class="deploy-step-num">Step 01 — Create Account</div>
+      <div class="mock">
+        <div class="mock-bar"><div class="m-dot r"></div><div class="m-dot y"></div><div class="m-dot g"></div><div class="mock-url">github.com/signup</div></div>
+        <div class="mock-form">
+          <div style="font-size:0.68rem;color:var(--muted);font-family:monospace;margin-bottom:0.6rem;font-weight:700;">Create your account</div>
+          <input class="mock-input" placeholder="Username" readonly>
+          <input class="mock-input" placeholder="Email address" readonly>
+          <input class="mock-input" placeholder="Password" readonly>
+        </div>
+        <div class="mock-btn-row"><div class="mock-btn green">Sign up for GitHub →</div></div>
+      </div>
+      <h4>Sign Up at GitHub</h4>
+      <p>Go to <code>github.com</code> and create a free account. It takes under 2 minutes.</p>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="deploy-card">
+      <div class="deploy-step-num">Step 02 — New Repository</div>
+      <div class="mock">
+        <div class="mock-bar"><div class="m-dot r"></div><div class="m-dot y"></div><div class="m-dot g"></div><div class="mock-url">github.com/new</div></div>
+        <div class="mock-form">
+          <div style="font-size:0.68rem;color:var(--muted);font-family:monospace;margin-bottom:0.6rem;font-weight:700;">New repository</div>
+          <input class="mock-input" value="craft-n-go" readonly>
+          <div style="display:flex;gap:0.5rem;margin-bottom:0.4rem;">
+            <div style="flex:1;background:rgba(0,229,255,0.1);border:1px solid var(--accent);border-radius:3px;padding:0.25rem 0.4rem;font-size:0.62rem;color:var(--accent);font-family:monospace;">◉ Public</div>
+            <div style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:0.25rem 0.4rem;font-size:0.62rem;color:var(--muted);font-family:monospace;">○ Private</div>
+          </div>
+          <div style="background:rgba(127,255,107,0.08);border:1px solid rgba(127,255,107,0.2);border-radius:3px;padding:0.25rem 0.4rem;font-size:0.62rem;color:var(--accent3);font-family:monospace;margin-bottom:0.3rem;">☑ Add a README file</div>
+        </div>
+        <div class="mock-btn-row"><div class="mock-btn green">Create repository →</div></div>
+      </div>
+      <h4>Create a Repository</h4>
+      <p>Click <code>+</code> → <code>New repository</code>. Name it <code>craft-n-go</code>. Set to <strong>Public</strong>. Check <strong>Add README</strong>. Create.</p>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="deploy-card">
+      <div class="deploy-step-num">Step 03 — Upload File</div>
+      <div class="mock">
+        <div class="mock-bar"><div class="m-dot r"></div><div class="m-dot y"></div><div class="m-dot g"></div><div class="mock-url">github.com/you/craft-n-go</div></div>
+        <div class="mock-body">
+          <div style="color:var(--text);margin-bottom:0.5rem;font-weight:700;">📁 craft-n-go</div>
+          <div style="color:var(--muted);">README.md</div>
+          <div style="margin:0.5rem 0;padding:0.5rem;background:rgba(0,229,255,0.06);border:1px dashed rgba(0,229,255,0.2);border-radius:4px;text-align:center;">
+            <div style="color:var(--accent);font-size:0.65rem;">↑ Drop index.html here</div>
+            <div style="color:var(--muted);font-size:0.6rem;margin-top:0.2rem;">or click "Add file"</div>
+          </div>
+        </div>
+        <div class="mock-btn-row"><div class="mock-btn blue">Add file ▾</div><div class="mock-btn green">Commit changes</div></div>
+      </div>
+      <h4>Upload index.html</h4>
+      <p>Click <code>Add file → Upload files</code>. Drag your downloaded <code>index.html</code> in. Write a commit message and click <strong>Commit changes</strong>.</p>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="deploy-card">
+      <div class="deploy-step-num">Step 04 — Enable Pages</div>
+      <div class="mock">
+        <div class="mock-bar"><div class="m-dot r"></div><div class="m-dot y"></div><div class="m-dot g"></div><div class="mock-url">Settings → Pages</div></div>
+        <div class="mock-body">
+          <div style="color:var(--text);margin-bottom:0.6rem;font-weight:700;">GitHub Pages</div>
+          <div style="font-size:0.65rem;color:var(--muted);margin-bottom:0.3rem;">Source</div>
+          <div style="background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);border-radius:3px;padding:0.3rem 0.6rem;font-size:0.65rem;color:var(--accent);margin-bottom:0.4rem;">Deploy from a branch ▾</div>
+          <div style="display:flex;gap:0.4rem;">
+            <div style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:0.25rem 0.5rem;font-size:0.62rem;color:var(--muted);">main ▾</div>
+            <div style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:0.25rem 0.5rem;font-size:0.62rem;color:var(--muted);">/(root) ▾</div>
+          </div>
+        </div>
+        <div class="mock-btn-row"><div class="mock-btn green">Save →</div></div>
+      </div>
+      <h4>Turn on GitHub Pages</h4>
+      <p>Go to repo <code>Settings → Pages</code>. Source: <code>Deploy from a branch</code>. Branch: <code>main</code>, folder: <code>/(root)</code>. Hit <strong>Save</strong>.</p>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="deploy-card">
+      <div class="deploy-step-num">Step 05 — Wait & Go Live</div>
+      <div class="mock">
+        <div class="mock-bar"><div class="m-dot r"></div><div class="m-dot y"></div><div class="m-dot g"></div><div class="mock-url">Settings → Pages</div></div>
+        <div class="mock-body">
+          <div style="display:flex;align-items:center;gap:0.4rem;margin-bottom:0.6rem;">
+            <div style="width:6px;height:6px;border-radius:50%;background:var(--accent3);"></div>
+            <div style="font-size:0.68rem;color:var(--accent3);font-weight:700;">Your site is live!</div>
+          </div>
+          <div style="background:rgba(127,255,107,0.08);border:1px solid rgba(127,255,107,0.2);border-radius:3px;padding:0.4rem 0.6rem;font-family:monospace;font-size:0.62rem;color:var(--accent3);">
+            https://YOUR-NAME.github.io/craft-n-go/
+          </div>
+          <div style="font-size:0.62rem;color:var(--muted);margin-top:0.5rem;">Wait ~1–2 min then refresh this page</div>
+        </div>
+        <div class="mock-btn-row"><div class="mock-btn blue">Visit Site ↗</div></div>
+      </div>
+      <h4>Your Site is Live!</h4>
+      <p>Wait 1–2 minutes and refresh. Your site will be at:<br><code>https://YOUR-NAME.github.io/craft-n-go/</code></p>
+    </div>
+
+    <!-- STEP 6 -->
+    <div class="deploy-card">
+      <div class="deploy-step-num">Step 06 — Update Anytime</div>
+      <div class="mock">
+        <div class="mock-bar"><div class="m-dot r"></div><div class="m-dot y"></div><div class="m-dot g"></div><div class="mock-url">github.com/you/craft-n-go</div></div>
+        <div class="mock-body">
+          <div style="color:var(--muted);">📄 index.html</div>
+          <div style="display:flex;align-items:center;gap:0.4rem;margin-top:0.5rem;">
+            <div style="background:rgba(255,229,0,0.1);border:1px solid rgba(255,229,0,0.2);border-radius:3px;padding:0.2rem 0.5rem;font-size:0.62rem;color:#ffe500;">✏ Edit this file</div>
+          </div>
+          <div style="margin-top:0.5rem;font-size:0.62rem;color:var(--muted);">Paste updated code → Commit changes → site auto-deploys ✓</div>
+        </div>
+        <div class="mock-btn-row"><div class="mock-btn orange">Commit changes</div></div>
+      </div>
+      <h4>Update Anytime</h4>
+      <p>Click <code>index.html</code> → click the ✏️ edit icon → paste new code → <strong>Commit</strong>. GitHub auto-deploys every change.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo"><span class="logo-dot"></span> Craft N Go</div>
+  <div class="footer-links">
+    <a href="#home">Home</a>
+    <a href="#kids-section">Kids</a>
+    <a href="#adults-section">Adults</a>
+    <a href="#progress-section">Progress</a>
+    <a href="#deploy-section">Deploy</a>
+  </div>
+  <div class="share-row">
+    <button class="share-btn" onclick="shareIt('twitter')">Twitter ↗</button>
+    <button class="share-btn" onclick="shareIt('whatsapp')">WhatsApp ↗</button>
+    <button class="share-btn" onclick="copyLink()">Copy Link</button>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-top" id="mTop">
+      <span id="mEmoji" style="font-size:4rem;">✂</span>
+      <button class="modal-close" onclick="document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow=''">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-name" id="mTitle">Craft</div>
+      <div class="modal-chips" id="mChips"></div>
+      <div class="m-sec"><h4>Materials</h4><ul class="mats" id="mMats"></ul></div>
+      <div class="m-sec"><h4>Steps</h4><ol class="steps-list" id="mSteps"></ol></div>
+      <div class="m-sec"><h4>Pro Tip</h4><div class="tip-box" id="mTip"></div></div>
+      <div class="modal-acts">
+        <button class="btn-fav-m" id="mFavBtn" onclick="toggleFavModal()">♥ Save</button>
+        <button class="btn-done-m" onclick="markDone()">✓ Mark as Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const KIDS=[
+  {id:'k1',name:'Paper Butterfly',emoji:'🦋',bg:'bg-c1',d:'easy',t:'10 min',m:['Colored paper','Scissors','Pipe cleaners','Glue'],s:['Fold colored paper in half.','Draw a wing shape on one side.','Cut while folded — open to reveal both wings.','Fold center slightly for 3D effect.','Attach a pipe cleaner as body and antennae.','Decorate with dots or patterns.'],tip:'Use metallic or patterned paper for extra visual impact.'},
+  {id:'k2',name:'Paper Boat',emoji:'⛵',bg:'bg-c2',d:'easy',t:'5 min',m:['A4 paper'],s:['Fold in half lengthwise.','Fold top two corners to center line.','Fold bottom flaps up on each side.','Open from center and flatten into a square.','Fold bottom corners up.','Pull sides apart — boat done.'],tip:'Wax paper makes it float longer in water.'},
+  {id:'k3',name:'Paper Flower',emoji:'🌸',bg:'bg-c3',d:'easy',t:'15 min',m:['Colored paper','Scissors','Glue','Green straw'],s:['Cut 5 petal shapes.','Curl each petal around a pencil.','Glue petals in a circle.','Cut a small circle center.','Glue center on petals.','Attach to green straw as a stem.'],tip:'Stack two different colored petals for a layered look.'},
+  {id:'k4',name:'Paper Fish',emoji:'🐟',bg:'bg-c5',d:'easy',t:'10 min',m:['Colored paper','Scissors','Googly eyes','Glue'],s:['Cut a large oval for the body.','Cut a triangular tail.','Cut small fins.','Glue tail to the back.','Attach fins top and bottom.','Add eye and draw scales.'],tip:'Metallic paper makes the fish shimmer.'},
+  {id:'k5',name:'Paper Frog',emoji:'🐸',bg:'bg-c1',d:'easy',t:'10 min',m:['Green paper','Scissors','Googly eyes','Glue'],s:['Fold green paper in half.','Fold the bottom half up again.','Fold top corners down for the face.','Flip and fold bottom corners up as legs.','Add googly eyes.','Press the back — it jumps!'],tip:'Red paper strip makes a great tongue.'},
+  {id:'k6',name:'Paper Crown',emoji:'👑',bg:'bg-c3',d:'easy',t:'10 min',m:['Yellow paper','Scissors','Stickers','Tape'],s:['Cut a strip to fit your head.','Cut zigzag points along the top.','Decorate with stickers.','Measure to your head size.','Tape ends together.'],tip:'Gold foil paper makes this look spectacular.'},
+  {id:'k7',name:'Paper Airplane',emoji:'✈️',bg:'bg-c2',d:'easy',t:'5 min',m:['A4 paper'],s:['Fold in half lengthwise, unfold.','Fold top two corners to center crease.','Fold top edges to center again.','Fold in half along center.','Fold wings down.','Open wings flat and throw.'],tip:'Small upward wing tip bends increase flight distance.'},
+  {id:'k8',name:'Paper Heart',emoji:'❤️',bg:'bg-c6',d:'easy',t:'5 min',m:['Red paper','Scissors'],s:['Fold paper in half.','Draw half a heart along the fold.','Cut along your line.','Open for a perfect heart.','Decorate or write a message inside.'],tip:'Cut multiple sizes to make a heart garland.'},
+  {id:'k9',name:'Paper Fan',emoji:'🌀',bg:'bg-c4',d:'easy',t:'8 min',m:['Colorful paper','Tape'],s:['Fold accordion style back and forth.','Keep folds the same width.','Fold the whole thing in half.','Tape the bottom closed.','Spread the top open like a fan.'],tip:'Glue two fans together for a full circle fan.'},
+  {id:'k10',name:'Paper Ladybug',emoji:'🐞',bg:'bg-c6',d:'easy',t:'12 min',m:['Red paper','Black paper','Googly eyes','Glue'],s:['Cut a large red circle for body.','Cut a smaller black circle for head.','Glue a black strip down the middle.','Cut small black dots.','Glue dots on the red body.','Add head and googly eyes.'],tip:'Use a hole punch to make perfect dots.'},
+  {id:'k11',name:'Paper Dinosaur',emoji:'🦕',bg:'bg-c1',d:'medium',t:'20 min',m:['Green paper','Scissors','Glue','Markers'],s:['Cut a large body shape.','Cut a long neck piece.','Cut a head with an open mouth.','Cut spiky pieces for the back.','Cut 4 legs and a tail.','Assemble and add details with markers.'],tip:'Fold legs slightly at base so it can stand upright.'},
+  {id:'k12',name:'Paper Windmill',emoji:'🌀',bg:'bg-c2',d:'medium',t:'15 min',m:['Colored square paper','Straw','Pin','Scissors'],s:['Fold a square diagonally both ways.','Cut from each corner toward center.','Fold alternate corners to center.','Pin through center.','Push pin through a straw.','Blow and watch it spin.'],tip:'Bigger paper = easier spinning.'},
+  {id:'k13',name:'Paper Tree',emoji:'🌳',bg:'bg-c1',d:'easy',t:'15 min',m:['Green paper','Brown paper','Scissors','Glue'],s:['Cut 3 green triangles in different sizes.','Cut a brown rectangle trunk.','Glue trunk to base.','Layer triangles from big to small.','Add a star on top.'],tip:'Make a forest by creating multiple sizes.'},
+  {id:'k14',name:'Paper Rainbow',emoji:'🌈',bg:'bg-c3',d:'easy',t:'15 min',m:['Colored paper strips','Scissors','Glue'],s:['Cut long strips in each rainbow color.','Bend each strip into a curve.','Glue curves from largest outside to smallest inside.','Add cloud shapes at each end.','Hang it up.'],tip:'Different strip widths add visual variety.'},
+  {id:'k15',name:'Paper Kite',emoji:'🪁',bg:'bg-c2',d:'easy',t:'20 min',m:['Bright paper','String','Scissors'],s:['Cut into a diamond kite shape.','Decorate with patterns.','Attach a paper tail at the bottom.','Punch holes near center.','Thread string through and run.'],tip:'Tissue paper is lightest — best for actual flying.'},
+  {id:'k16',name:'Paper Panda',emoji:'🐼',bg:'bg-c5',d:'medium',t:'20 min',m:['White paper','Black paper','Googly eyes','Glue'],s:['Cut a large white circle for head.','Cut a white oval body.','Cut large black ear circles.','Cut black eye patches.','Cut black arms and legs.','Assemble and add googly eyes.'],tip:'Add a tiny paper bamboo stalk for detail.'},
+  {id:'k17',name:'Paper Owl',emoji:'🦉',bg:'bg-c3',d:'medium',t:'20 min',m:['Brown paper','Googly eyes','Scissors','Glue'],s:['Cut an oval body.','Cut a round head.','Cut large circles for eyes.','Cut a triangle beak.','Cut wing shapes.','Assemble and add feather marks.'],tip:'Two shades of brown add beautiful depth.'},
+  {id:'k18',name:'Paper Star',emoji:'⭐',bg:'bg-c3',d:'medium',t:'10 min',m:['Gold paper','Scissors'],s:['Cut two identical star shapes.','Snip from one point to center on each.','Slide stars together at the snips.','They lock into a 3D star.','Hang with string.'],tip:'Silver or gold paper makes these magical.'},
+  {id:'k19',name:'Paper Penguin',emoji:'🐧',bg:'bg-c2',d:'easy',t:'15 min',m:['Black paper','White paper','Orange paper','Googly eyes','Glue'],s:['Cut a large black oval body.','Cut white teardrop belly.','Cut black circle head.','Cut orange triangle beak.','Cut tiny orange feet.','Assemble and add googly eyes.'],tip:'A tiny paper scarf adds a fun touch.'},
+  {id:'k20',name:'Paper Rocket',emoji:'🚀',bg:'bg-c4',d:'easy',t:'15 min',m:['White paper','Colored paper','Markers','Scissors','Glue'],s:['Cut a tall rectangle body.','Cut a cone nose.','Cut two fin shapes.','Cut flame shapes in orange and yellow.','Glue cone to top.','Attach fins and flames.','Decorate with windows and stars.'],tip:'Roll the body into a tube for a 3D version.'},
+  {id:'k21',name:'Paper Elephant',emoji:'🐘',bg:'bg-c4',d:'medium',t:'20 min',m:['Grey paper','Scissors','Googly eyes','Glue'],s:['Cut a large body.','Cut a round head.','Cut a curving trunk.','Cut large ear shapes.','Cut 4 thick legs.','Assemble and add eyes.'],tip:'Accordion-fold the trunk to add texture.'},
+  {id:'k22',name:'Paper Sun',emoji:'☀️',bg:'bg-c3',d:'easy',t:'10 min',m:['Yellow paper','Scissors','Markers'],s:['Cut a large circle.','Cut pointed triangle rays.','Glue rays around the back.','Draw a smiling face in the center.'],tip:'Alternating yellow and orange rays creates a sunrise look.'},
+  {id:'k23',name:'Paper Car',emoji:'🚗',bg:'bg-c2',d:'medium',t:'20 min',m:['Colored paper','Black paper','Scissors','Glue'],s:['Cut a wide rectangle body.','Round the corners.','Cut a smaller rectangle roof.','Cut 4 black circles for wheels.','Cut windows.','Glue roof on top.','Attach wheels and details.'],tip:'Fold the bottom so it can stand.'},
+  {id:'k24',name:'Paper Crab',emoji:'🦀',bg:'bg-c6',d:'medium',t:'20 min',m:['Red paper','Googly eyes','Scissors','Glue'],s:['Cut a wide oval body.','Cut 8 strips for legs.','Cut 2 claw pieces.','Fold legs accordion-style.','Bend claws into shape.','Glue legs to sides.','Attach claws and add eyes.'],tip:'Pinch and curl claw tips to make them look realistic.'},
+  {id:'k25',name:'Paper Turtle',emoji:'🐢',bg:'bg-c1',d:'medium',t:'20 min',m:['Green paper','Scissors','Glue','Markers'],s:['Cut a hexagon for shell.','Cut smaller hexagons for the pattern.','Glue pattern onto shell.','Cut an oval body.','Cut 4 flipper shapes.','Cut a small head.','Assemble everything.'],tip:'A circle template helps draw the shell pattern neatly.'},
+  {id:'k26',name:'Paper Bookmark',emoji:'📖',bg:'bg-c4',d:'easy',t:'10 min',m:['Colored paper','Scissors','Markers','Stickers'],s:['Cut a rectangle 5cm x 15cm.','Round one end.','Decorate the front.','Write a quote on the back.','Cover with clear tape.','Punch a hole and add ribbon.'],tip:'Make themed bookmarks for each subject.'},
+  {id:'k27',name:'Paper Octopus',emoji:'🐙',bg:'bg-c4',d:'easy',t:'15 min',m:['Paper','Googly eyes','Scissors','Glue'],s:['Cut a large circle for the head.','Cut 8 long strips for tentacles.','Curl tentacles around a pencil.','Glue tentacles around the bottom.','Add googly eyes.','Draw a smile.','Hang from a string.'],tip:'Vary tentacle lengths for a more natural look.'},
+  {id:'k28',name:'Paper Caterpillar',emoji:'🐛',bg:'bg-c1',d:'easy',t:'15 min',m:['Colored paper circles','Googly eyes','Glue','Pipe cleaners'],s:['Cut 10-12 circles in bright colors.','Cut a slightly larger head circle.','Glue circles in a curved chain.','Attach the head at one end.','Add googly eyes.','Add a smile.','Pipe cleaner antennae.'],tip:'More circles = longer and more impressive caterpillar.'},
+  {id:'k29',name:'Paper Ice Cream',emoji:'🍦',bg:'bg-c6',d:'easy',t:'10 min',m:['Colored paper','Tan paper','Scissors','Glue'],s:['Cut a large circle for the scoop.','Cut a cone triangle from tan paper.','Draw crisscross pattern on cone.','Glue scoop on top of cone.','Add a second scoop.','Add sprinkle dots with markers.','Draw a cherry on top.'],tip:'Crumpled tissue paper balls make fun 3D scoops.'},
+  {id:'k30',name:'Paper Lantern',emoji:'🏮',bg:'bg-c3',d:'medium',t:'15 min',m:['Colored paper','Scissors','Glue','String'],s:['Fold paper in half lengthwise.','Cut strips from folded edge without cutting through.','Open the paper.','Roll into a tube and glue edges.','Attach a handle strip on top.','Hang as decoration.'],tip:'Closer strips create a more delicate look.'},
+  {id:'k31',name:'Paper Whale',emoji:'🐋',bg:'bg-c2',d:'easy',t:'15 min',m:['Blue paper','White paper','Googly eyes','Glue'],s:['Cut a large oval body.','Cut a tail fin.','Cut two side fins.','Cut a water spout from white paper.','Attach all fins.','Glue spout on top.','Add an eye and smile.'],tip:'Watercolor-patterned paper creates a spotted effect.'},
+  {id:'k32',name:'Paper Peacock',emoji:'🦚',bg:'bg-c1',d:'hard',t:'30 min',m:['Green, blue, teal paper','Scissors','Glue','Markers'],s:['Cut a teardrop body.','Cut a round head.','Cut a triangle beak.','Cut 8-10 large feather shapes.','Fan feathers behind the body.','Attach head.','Draw eye spots on each feather.'],tip:'Cut V shapes into feather edges for texture.'},
+  {id:'k33',name:'Paper Masks',emoji:'🎭',bg:'bg-c3',d:'medium',t:'25 min',m:['Stiff paper','Elastic band','Scissors','Glue'],s:['Mark eye positions against your face.','Draw a mask shape.','Cut the mask out.','Cut eye holes.','Decorate as you like.','Punch holes at the sides.','Thread elastic through.'],tip:'A half-mask covering eyes is quickest to make.'},
+  {id:'k34',name:'Paper Garland',emoji:'🎉',bg:'bg-c3',d:'easy',t:'20 min',m:['Colored paper','Scissors','String','Glue'],s:['Cut many small shapes: stars, hearts, flowers.','Lay a long string flat.','Glue shapes along the string.','Let dry fully.','Hang across a room.'],tip:'Mix shapes and colors for a festive display.'},
+  {id:'k35',name:'Paper Wind Spinner',emoji:'🌀',bg:'bg-c4',d:'medium',t:'20 min',m:['Metallic paper','Scissors','String'],s:['Cut a large circle.','Cut a spiral toward the center.','Stop just before the very center.','Attach string to the center point.','Hang near a window.','Watch it spin.'],tip:'A tighter spiral in the middle spins faster.'},
+  {id:'k36',name:'Paper Snake',emoji:'🐍',bg:'bg-c1',d:'easy',t:'10 min',m:['Green paper','Red paper','Googly eyes','Scissors'],s:['Draw a coiled snake spiral on green paper.','Cut along the spiral.','Hold from center — it curls naturally.','Cut a forked tongue from red paper.','Glue tongue at the head end.','Add a googly eye.'],tip:'A tighter spiral creates a more impressive dangle.'},
+  {id:'k37',name:'Paper Balloon',emoji:'🎈',bg:'bg-c6',d:'easy',t:'10 min',m:['Bright paper','Ribbon','Scissors'],s:['Cut a large teardrop oval.','Draw decorative patterns.','Cut a small strip for the knot.','Glue knot strip at narrow end.','Attach curly ribbon.','Curl ribbon by pulling across scissors.','Display in a group.'],tip:'Make a bunch in different colors for a festive effect.'},
+  {id:'k38',name:'Paper Basket',emoji:'🧺',bg:'bg-c5',d:'hard',t:'30 min',m:['Thick paper','Scissors','Glue','Ruler'],s:['Cut strips about 2cm wide.','Weave strips over and under for the base.','Fold strips up to form sides.','Weave horizontal strips around sides.','Fold vertical strips over for rim.','Glue all loose ends.','Attach a handle strip across top.'],tip:'Contrasting colors create a striking woven pattern.'},
+  {id:'k39',name:'Paper Cup Flower',emoji:'🌼',bg:'bg-c3',d:'easy',t:'10 min',m:['Paper cup','Colored paper','Scissors','Glue','Straw'],s:['Cut slits into the rim of a paper cup.','Spread cut pieces out like petals.','Color or paint the petals.','Glue a small circle in the cup center.','Insert a green straw as the stem.','Display in a vase.'],tip:'Stack multiple cups for a layered flower effect.'},
+  {id:'k40',name:'Paper Star 3D',emoji:'⭐',bg:'bg-c3',d:'medium',t:'15 min',m:['Gold paper','Scissors'],s:['Cut two identical star shapes.','Snip from one tip to center on each.','Slide stars together at the snips.','They interlock into a 3D star.','Hang with a thread.','Make many for a star mobile.'],tip:'Gold or silver metallic paper makes these look premium.'},
+];
+
+const ADULTS=[
+  {id:'a1',name:'Origami Rose',emoji:'🌹',bg:'bg-c6',d:'hard',t:'45 min',m:['Square paper 20×20cm','Bone folder'],s:['Start with colored side down.','Fold diagonally both ways and unfold.','Fold in thirds both directions.','Collapse into a pinwheel base.','Repeat across all 4 sections.','Curl each petal outward carefully.','Open the rose gently from the center.','Shape petals into a natural curve.'],tip:'Slightly damp paper curls much more easily. Thinner paper = more delicate petals.'},
+  {id:'a2',name:'Paper Quilling Art',emoji:'🎨',bg:'bg-c4',d:'hard',t:'60 min',m:['Quilling paper strips','Quilling tool or toothpick','Glue','Cardstock'],s:['Roll a strip tightly around the quilling tool.','Slide off and let it expand naturally.','Pinch to form teardrop, eye, or square shapes.','Glue the end to secure.','Create many shapes in different colors.','Plan your design on cardstock.','Arrange and glue pieces down.'],tip:'Let shapes expand before gluing — looser forms look more organic and interesting.'},
+  {id:'a3',name:'Paper Lantern Decor',emoji:'🏮',bg:'bg-c3',d:'medium',t:'30 min',m:['Cardstock','Battery tea light','Scissors','Glue','Decorative punch'],s:['Cut a rectangle of cardstock.','Use a decorative punch along the sides.','Roll into a cylinder and glue the seam.','Cut a base circle.','Score and fold tabs around edge.','Glue base to cylinder.','Drop in a battery tea light.','Add a ribbon handle.'],tip:'Different punch shapes create completely different lighting effects.'},
+  {id:'a4',name:'Paper Wall Flowers',emoji:'🌸',bg:'bg-c6',d:'medium',t:'40 min',m:['Large tissue paper','Wire','Hot glue gun'],s:['Cut 6 large circles from tissue paper.','Stack all circles together.','Fold the stack accordion style.','Twist wire tightly around the center.','Spread folds open on each side.','Separate each tissue layer upward.','Fluff into a full ball.','Attach to wall with a hook.'],tip:'Two colors of tissue paper create a natural gradient effect.'},
+  {id:'a5',name:'Paper Photo Frame',emoji:'🖼️',bg:'bg-c2',d:'medium',t:'35 min',m:['Cardstock','Decorative paper','Ruler','Scissors','Glue'],s:['Cut a large rectangle.','Cut a photo window in the center.','Cut strips of decorative paper.','Layer and glue strips around the frame.','Add 3D paper flower accents.','Cut a stand from cardstock.','Score, fold, and attach to the back.'],tip:'Acid-free materials ensure the frame lasts for years.'},
+  {id:'a6',name:'Paper Gift Box',emoji:'🎁',bg:'bg-c3',d:'medium',t:'25 min',m:['Thick decorative paper','Ruler','Bone folder','Glue'],s:['Measure and draw a cross-shaped template.','Score all fold lines firmly.','Fold up the sides.','Apply glue to the tabs.','Press sides together firmly.','Repeat for a slightly larger lid.','Decorate the outside.'],tip:'Firm scoring = crisp, professional edges.'},
+  {id:'a7',name:'Paper Wall Hanging',emoji:'🎐',bg:'bg-c1',d:'medium',t:'45 min',m:['Cardstock','Wooden dowel','String','Scissors','Paint'],s:['Cut shapes: triangles, diamonds, teardrops.','Paint in complementary colors.','Cut string in graduated lengths.','Tie shapes to strings.','Attach strings to the dowel.','Balance the arrangement visually.','Hang from the wall.'],tip:'Gold-dipped edges add a luxury look.'},
+  {id:'a8',name:'Paper Dreamcatcher',emoji:'🌙',bg:'bg-c4',d:'hard',t:'60 min',m:['Paper ring','String','Paper strips','Beads'],s:['Create a circular frame from thick paper.','Wrap string all around the frame.','Weave string across the inside creating a web.','Add beads as you weave.','Cut feather shapes from decorative paper.','Layer feathers on strings.','Attach strings to the bottom of the ring.','Hang with ribbon.'],tip:'Go slowly with the web weaving — consistent tension is key.'},
+  {id:'a9',name:'Paper 3D Flowers',emoji:'🌺',bg:'bg-c6',d:'medium',t:'35 min',m:['Cardstock','Scissors','Bone folder','Glue','Pearl stickers'],s:['Cut 5 petal shapes per layer (3 layers total).','Score a center line on each petal.','Fold petals along the score to curve them.','Glue 5 petals in a circle for outer layer.','Make smaller inner and center layers.','Stack and glue all layers.','Add a pearl sticker in the center.'],tip:'Scoring toward the inside causes a natural outward petal curl.'},
+  {id:'a10',name:'Origami Crane',emoji:'🕊️',bg:'bg-c2',d:'hard',t:'30 min',m:['Square paper 15×15cm'],s:['Fold into a triangle, then again.','Create a waterbomb base.','Flip and repeat — bird base formed.','Fold edges to the center crease.','Pull the bottom flap upward.','Flip and repeat on the other side.','Fold inner points up as neck and tail.','Pull wings apart and puff up the body.'],tip:'1000 cranes = Japanese tradition for good luck. String them for a dramatic installation.'},
+  {id:'a11',name:'Paper Jewelry',emoji:'💍',bg:'bg-c3',d:'medium',t:'30 min',m:['Glossy magazine pages','Bamboo skewer','Glue','Varnish','Thread'],s:['Cut long narrow triangles from magazine pages.','Roll tightly around a skewer from the wide end.','Glue the tip to secure.','Slide off and let dry.','Make many beads in different sizes.','Coat all beads with clear varnish.','Thread onto jewelry wire.','Add a clasp.'],tip:'Glossy fashion pages produce the most vibrant beads.'},
+  {id:'a12',name:'Paper Mandala',emoji:'🔯',bg:'bg-c4',d:'hard',t:'90 min',m:['White cardstock','Compass','Ruler','Pencil','Markers or watercolors'],s:['Draw a large circle with a compass.','Draw smaller concentric circles inside.','Divide into 8 or 16 equal sections.','Draw the same pattern in each section.','Work from the center outward.','Add color with markers or watercolors.','Let dry fully then erase pencil lines.','Frame for display.'],tip:'Start simple in each section — complexity builds naturally layer by layer.'},
+  {id:'a13',name:'Paper Scrapbook Decor',emoji:'📝',bg:'bg-c5',d:'medium',t:'40 min',m:['Patterned paper','Cardstock','Punches','Stamps','Glue'],s:['Choose a color scheme.','Cut a patterned paper background.','Add a contrasting cardstock mat.','Mount your photo or journaling.','Add die-cut shapes around it.','Layer elements at different heights.','Add stamps or sticker text.','Finish with ribbon.'],tip:'Odd numbers of design elements always look more balanced.'},
+  {id:'a14',name:'Paper Butterflies',emoji:'🦋',bg:'bg-c4',d:'medium',t:'25 min',m:['Patterned paper','Wire','Scissors','Glue'],s:['Cut two identical wing pairs.','Cut a thin body strip.','Accordion-fold the body strip.','Glue wing pairs to the body sides.','Twist thin wire for antennae.','Attach antennae to the head.','Curve wings gently upward.','Mount in a shadow box or on the wall.'],tip:'Coordinating scrapbook paper patterns create a stunning display.'},
+  {id:'a15',name:'Paper Greeting Cards',emoji:'💌',bg:'bg-c6',d:'medium',t:'30 min',m:['Cardstock','Patterned paper','Stamps','Ink','Ribbon'],s:['Score and fold a card base.','Cut patterned paper slightly smaller.','Attach to the card front.','Stamp a message or design.','Add a hand-cut embellishment.','Write your message inside.','Tie ribbon around the card.'],tip:'Layering 2-3 papers creates a professional dimensional look.'},
+  {id:'a16',name:'Paper 3D Wall Art',emoji:'🎭',bg:'bg-c1',d:'hard',t:'90 min',m:['Cardstock in multiple colors','Scissors','Glue','Frame','Ruler'],s:['Sketch a geometric design first.','Cut identical shapes from different cardstocks.','Fold each shape to add dimension.','Start gluing to a backing board.','Layer shapes from back to front.','Use foam squares between layers for depth.','Fill the entire composition.','Frame without glass to preserve dimension.'],tip:'Monochromatic palettes with varied textures look the most sophisticated.'},
+  {id:'a17',name:'Paper Festival Decor',emoji:'🎊',bg:'bg-c3',d:'medium',t:'40 min',m:['Tissue paper','String','Scissors','Tape'],s:['Cut tissue paper into large squares.','Stack 8-10 sheets together.','Fold accordion style all the way across.','Fold in half and tie center with string.','Trim ends into a V shape.','Separate each tissue layer carefully.','Fluff into a full pom-pom.','Hang from ceiling in odd-numbered clusters.'],tip:'Different heights in clusters of 3 or 5 look stunning.'},
+  {id:'a18',name:'Paper Gift Wrap Art',emoji:'🎀',bg:'bg-c5',d:'medium',t:'20 min',m:['Kraft paper','Stamps','Leaves','Paint','Ribbon'],s:['Lay out a large sheet of kraft paper.','Stamp a repeating pattern across it.','Or dip leaves in paint and press for prints.','Let dry completely.','Wrap your gift neatly.','Tie with natural twine.','Add a dried flower or herb sprig.','Attach a handwritten tag.'],tip:'Leaf printing with real leaves creates beautifully unique wrapping every time.'},
+  {id:'a19',name:'Origami Lotus',emoji:'🪷',bg:'bg-c6',d:'hard',t:'45 min',m:['Square paper 20×20cm (multiple sheets)'],s:['Fold a square into 4 equal sections.','Fold all four corners to the center.','Repeat folding corners to center again.','Flip over and fold corners to center again.','Fold corners to center one final time.','Pull back each outer flap to form outer petals.','Pull the next flap set for inner petals.','Gently open and shape the lotus.'],tip:'Slightly damp paper holds the shape better. Small inner folds need patience.'},
+  {id:'a20',name:'Paper Cut Art',emoji:'✂️',bg:'bg-c4',d:'hard',t:'120 min',m:['White cardstock','Craft knife','Cutting mat','Pencil','Black backing paper'],s:['Sketch your full design on paper first.','Transfer lightly onto white cardstock.','Place on a cutting mat.','Use a craft knife to cut away negative spaces.','Work center outward.','Cut fine details last.','Mount finished piece over black backing.','Frame without glass for a shadow effect.'],tip:'Change your blade often — a sharp blade is everything. Pull paper gently to check progress.'},
+];
+
+let favs=[];let done=[];
+try{favs=JSON.parse(localStorage.getItem('cng_favs')||'[]');}catch(e){}
+try{done=JSON.parse(localStorage.getItem('cng_done')||'[]');}catch(e){}
+let activeFilter='all';let curId=null;
+
+function renderGrid(crafts,containerId,group){
+  const grid=document.getElementById(containerId);
+  grid.innerHTML='';
+  crafts.forEach(c=>{
+    const card=document.createElement('div');
+    card.className='craft-card';
+    card.dataset.id=c.id;card.dataset.name=c.name.toLowerCase();
+    card.dataset.diff=c.d;card.dataset.group=group;
+    card.innerHTML=`<button class="fav-btn" onclick="toggleFav(event,'${c.id}')">${favs.includes(c.id)?'♥':'♡'}</button>
+      <div class="card-top ${c.bg}">${c.emoji}${done.includes(c.id)?'<span class="done-badge">✓</span>':''}</div>
+      <div class="card-body"><div class="card-name">${c.name}</div>
+      <div class="card-tags"><span class="tag ${c.d}">${c.d}</span><span class="tag time">⏱ ${c.t}</span></div></div>`;
+    card.addEventListener('click',e=>{if(e.target.classList.contains('fav-btn')||e.target.closest('.fav-btn'))return;openModal(c);});
+    grid.appendChild(card);
+  });
+}
+
+function openModal(c){
+  curId=c.id;
+  document.getElementById('mEmoji').textContent=c.emoji;
+  document.getElementById('mTitle').textContent=c.name;
+  document.getElementById('mChips').innerHTML=`<span class="chip chip-cyan">⏱ ${c.t}</span><span class="chip chip-cyan">${c.d}</span>${done.includes(c.id)?'<span class="chip chip-done">✓ Done</span>':''}`;
+  document.getElementById('mMats').innerHTML=c.m.map(m=>`<li>${m}</li>`).join('');
+  document.getElementById('mSteps').innerHTML=c.s.map(s=>`<li>${s}</li>`).join('');
+  document.getElementById('mTip').textContent=c.tip;
+  document.getElementById('mFavBtn').textContent=favs.includes(c.id)?'♥ Saved':'♡ Save';
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(e){if(e.target.id==='modalOverlay'){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}});
+
+function toggleFav(e,id){
+  e.stopPropagation();
+  if(favs.includes(id))favs=favs.filter(f=>f!==id);else favs.push(id);
+  try{localStorage.setItem('cng_favs',JSON.stringify(favs));}catch(err){}
+  e.currentTarget.textContent=favs.includes(id)?'♥':'♡';
+  if(activeFilter==='favorites')filterCrafts();
+}
+function toggleFavModal(){
+  if(!curId)return;
+  if(favs.includes(curId))favs=favs.filter(f=>f!==curId);else favs.push(curId);
+  try{localStorage.setItem('cng_favs',JSON.stringify(favs));}catch(err){}
+  document.getElementById('mFavBtn').textContent=favs.includes(curId)?'♥ Saved':'♡ Save';
+  const btn=document.querySelector(`[data-id="${curId}"] .fav-btn`);
+  if(btn)btn.textContent=favs.includes(curId)?'♥':'♡';
+}
+function markDone(){
+  if(!curId)return;
+  if(!done.includes(curId)){done.push(curId);try{localStorage.setItem('cng_done',JSON.stringify(done));}catch(err){}}
+  document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';
+  updateProgress();
+// THEME
+function toggleTheme(){
+  const isLight = document.documentElement.getAttribute('data-theme')==='light';
+  const next = isLight ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next === 'dark' ? '' : 'light');
+  try{localStorage.setItem('cng_theme', next);}catch(e){}
+}
+(function(){
+  try{
+    const saved = localStorage.getItem('cng_theme');
+    if(saved==='light') document.documentElement.setAttribute('data-theme','light');
+  }catch(e){}
+})();
+
+renderGrid(KIDS,'kidsGrid','kids');renderGrid(ADULTS,'adultsGrid','adults');filterCrafts();
+}
+function updateProgress(){
+  const total=KIDS.length+ADULTS.length;const n=done.length;const pct=Math.round((n/total)*100);
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=`${n} of ${total} crafts completed`;
+  document.getElementById('progPct').textContent=pct+'%';
+  if(n>=1)document.getElementById('b1').classList.add('earned');
+  if(n>=5)document.getElementById('b2').classList.add('earned');
+  if(n>=10)document.getElementById('b3').classList.add('earned');
+  if(n>=25)document.getElementById('b4').classList.add('earned');
+  if(n>=total)document.getElementById('b5').classList.add('earned');
+}
+function setFilter(f,btn){
+  activeFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filterCrafts();
+}
+function filterCrafts(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('.craft-card').forEach(card=>{
+    const matchQ=!q||card.dataset.name.includes(q);
+    let matchF=true;
+    if(activeFilter==='kids')matchF=card.dataset.group==='kids';
+    else if(activeFilter==='adults')matchF=card.dataset.group==='adults';
+    else if(activeFilter==='easy')matchF=card.dataset.diff==='easy';
+    else if(activeFilter==='medium')matchF=card.dataset.diff==='medium';
+    else if(activeFilter==='hard')matchF=card.dataset.diff==='hard';
+    else if(activeFilter==='favorites')matchF=favs.includes(card.dataset.id);
+    card.classList.toggle('hidden',!(matchQ&&matchF));
+  });
+}
+function shareIt(platform){
+  const url=encodeURIComponent(window.location.href);
+  const text=encodeURIComponent('Check out Craft N Go — paper craft tutorials for everyone!');
+  const links={twitter:`https://twitter.com/intent/tweet?text=${text}&url=${url}`,whatsapp:`https://wa.me/?text=${text}%20${url}`};
+  window.open(links[platform],'_blank');
+}
+function copyLink(){navigator.clipboard.writeText(window.location.href).then(()=>alert('Link copied!'));}
+function toggleMenu(){document.getElementById('navLinks').classList.toggle('open');}
+
+
+// THEME
+function toggleTheme(){
+  const isLight = document.documentElement.getAttribute('data-theme')==='light';
+  const next = isLight ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next === 'dark' ? '' : 'light');
+  try{localStorage.setItem('cng_theme', next);}catch(e){}
+}
+(function(){
+  try{
+    const saved = localStorage.getItem('cng_theme');
+    if(saved==='light') document.documentElement.setAttribute('data-theme','light');
+  }catch(e){}
+})();
+
+renderGrid(KIDS,'kidsGrid','kids');
+renderGrid(ADULTS,'adultsGrid','adults');
+updateProgress();
+</script>
+</body>
+</html>
